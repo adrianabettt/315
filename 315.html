@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decomposição - Profª Adriana</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --primary: #4F46E5;
+    --bg: #F0F2F5;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --success: #16A34A;
+    --error: #DC2626;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centraliza horizontalmente */
+    overflow: hidden;
+}
+
+/* CONTAINER LIMITADO */
+.app-container {
+    width: 100%;
+    max-width: 900px; /* Largura reduzida para não espalhar */
+    height: 100vh;
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+}
+
+.header {
+    background: var(--primary);
+    color: white;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.header h1 { font-size: 16px; font-weight: 800; }
+
+.main-content {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 15px;
+    padding: 15px;
+    flex: 1;
+    overflow: hidden;
+}
+
+.panel-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mission-card {
+    background: #EEF2FF;
+    border-radius: 10px;
+    padding: 15px;
+    border-left: 5px solid var(--primary);
+}
+.mission-card p { font-weight: 800; font-size: 13px; color: var(--primary); line-height: 1.4; text-transform: uppercase; }
+
+.btn-acao {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.workspace {
+    background: #F8FAFC;
+    border-radius: 12px;
+    border: 2px dashed #CBD5E1;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.vector-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.task-item {
+    background: white;
+    border: 3px solid transparent;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    width: 150px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+.task-item.active {
+    border-color: var(--primary);
+    background: #F5F7FF;
+}
+
+.img-peca {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    margin-bottom: 5px;
+}
+
+.label-vetor { display: block; font-weight: 800; font-size: 11px; color: #475569; }
+
+#modal-nota {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 240px;
+    z-index: 20;
+}
+
+.rodape { 
+    background: #fff; 
+    padding: 8px; 
+    text-align: center; 
+    font-size: 10px; 
+    border-top: 1px solid #E2E8F0; 
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>Decomposição: Fábrica de Carrinhos</h1>
+        <div id="step-label" style="font-weight: 700; font-size: 14px;">Passo 1 / 3</div>
+    </div>
+
+    <div class="main-content">
+        <div class="panel-side">
+            <div class="mission-card">
+                <p id="txt-missao">Selecione 2 peças que iniciam a montagem.</p>
+            </div>
+            <button class="btn-acao" id="btn-master" style="background: var(--primary)" onclick="validar()">🧩 Organizei!</button>
+            <div id="msg-erro" style="text-align:center; font-weight:800; font-size:11px; margin-top:5px;"></div>
+        </div>
+
+        <div class="workspace">
+            <div class="vector-grid" id="grid"></div>
+            <div id="visual-result" style="margin-top: 15px; font-weight: 800; font-size: 14px; color: var(--primary);"></div>
+
+            <div id="modal-nota">
+                <h2 style="font-size: 18px;">Excelente!</h2>
+                <p style="font-size: 13px;">Sua nota final:</p>
+                <div id="nota-display" style="font-size: 40px; font-weight: 900; color: var(--primary); margin: 5px 0;">10</div>
+                <button class="btn-acao" style="background: #334155" onclick="location.reload()">🔄 Refazer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="rodape">
+        Material Pedagógico - <strong>Profª Adriana Bett Terebinto</strong> © 2026
+    </div>
+</div>
+
+<script>
+// Usei links diretos de imagens reais para garantir que apareçam
+const PEÇAS = [
+    { 
+        id: 1, 
+        label: "Base de Madeira", 
+        img: "https://img.freepik.com/vetores-gratis/pilha-de-compensados-de-madeira_1308-81593.jpg?semt=ais_hybrid&w=740&q=80",
+        step: 1
+    },
+    { 
+        id: 2, 
+        label: "Eixos e Rodas", 
+        img: "https://www.shutterstock.com/image-vector/caster-wheel-vector-isolated-illustration-600nw-2700512033.jpg",
+        step: 1
+    },
+    { 
+        id: 3, 
+        label: "Tinta Colorida", 
+        img: "https://png.pngtree.com/png-clipart/20240621/original/pngtree-spray-paint-cartoon-stickers-vector-png-image_15377549.png", 
+		step: 2
+    },
+    { 
+        id: 4, 
+        label: "Piloto Robô", 
+        img: "https://thumbs.dreamstime.com/b/%C3%ADcone-liso-do-piloto-do-carro-79612968.jpg?w=768",
+        step: 3
+    }
+];
+
+let fase = 1;
+let selecionados = [];
+let falhas = 0;
+
+function desenhar() {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    PEÇAS.forEach(p => {
+        const item = document.createElement('div');
+        item.className = `task-item ${selecionados.includes(p.id) ? 'active' : ''}`;
+        item.innerHTML = `<img src="${p.img}" class="img-peca"><span class="label-vetor">${p.label}</span>`;
+        item.onclick = () => {
+            if(selecionados.includes(p.id)) selecionados = selecionados.filter(i => i !== p.id);
+            else selecionados.push(p.id);
+            desenhar();
+        };
+        grid.appendChild(item);
+    });
+}
+
+function validar() {
+    const msg = document.getElementById('msg-erro');
+    const btn = document.getElementById('btn-master');
+    const visual = document.getElementById('visual-result');
+    let acertou = false;
+
+    if (fase === 1) {
+        if (selecionados.length === 2 && selecionados.includes(1) && selecionados.includes(2)) {
+            acertou = true;
+            fase = 2;
+            document.getElementById('txt-missao').innerText = "Agora adicione a personalização (Tinta).";
+            btn.innerText = "🎨 Iniciei!";
+            btn.style.background = "var(--success)";
+            visual.innerHTML = "🛠️ Estrutura Montada!";
+        }
+    } else if (fase === 2) {
+        if (selecionados.length === 1 && selecionados.includes(3)) {
+            acertou = true;
+            fase = 3;
+            document.getElementById('txt-missao').innerText = "Quem irá pilotar o carrinho?";
+            btn.innerText = "🏁 Finalizei!";
+            btn.style.background = "#000";
+            visual.innerHTML = "✨ Carrinho Pintado!";
+        }
+    } else if (fase === 3) {
+        if (selecionados.length === 1 && selecionados.includes(4)) {
+            finalizar();
+            return;
+        }
+    }
+
+    if (acertou) {
+        msg.innerText = "Correto!";
+        msg.style.color = "var(--success)";
+        selecionados = [];
+        document.getElementById('step-label').innerText = `Passo ${fase} / 3`;
+    } else {
+        msg.innerText = "Ordem incorreta!";
+        msg.style.color = "var(--error)";
+        falhas++;
+    }
+    desenhar();
+}
+
+function finalizar() {
+    let nota = Math.max(0, 10 - falhas);
+    document.getElementById('grid').style.display = 'none';
+    document.getElementById('btn-master').style.display = 'none';
+    document.getElementById('modal-nota').style.display = 'block';
+    document.getElementById('nota-display').innerText = nota;
+}
+
+desenhar();
+</script>
+</body>
+</html>
