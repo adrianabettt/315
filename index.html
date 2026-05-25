@@ -162,9 +162,9 @@ body {
     <div class="main-content">
         <div class="panel-side">
             <div class="mission-card">
-                <p id="txt-missao">Selecione 2 peças que iniciam a montagem.</p>
+                <p id="txt-missao">Selecione 2 peças para iniciarmos a montagem do nosso carrinho de madeira.</p>
             </div>
-            <button class="btn-acao" id="btn-master" style="background: var(--primary)" onclick="validar()">🧩 Organizei!</button>
+            <button class="btn-acao" id="btn-master" style="background: var(--primary)" onclick="validar()">🧩 SELECIONEI!</button>
             <div id="msg-erro" style="text-align:center; font-weight:800; font-size:11px; margin-top:5px;"></div>
         </div>
 
@@ -198,7 +198,7 @@ const PEÇAS = [
     { 
         id: 2, 
         label: "Eixos e Rodas", 
-        img: "https://www.shutterstock.com/image-vector/caster-wheel-vector-isolated-illustration-600nw-2700512033.jpg",
+        img: "https://img.freepik.com/vetores-premium/ilustracao-vetorial-de-um-pneu-com-icone-de-jante_1015832-4115.jpg?semt=ais_hybrid&w=740&q=80",
         step: 1
     },
     { 
@@ -245,8 +245,8 @@ function validar() {
         if (selecionados.length === 2 && selecionados.includes(1) && selecionados.includes(2)) {
             acertou = true;
             fase = 2;
-            document.getElementById('txt-missao').innerText = "Agora adicione a personalização (Tinta).";
-            btn.innerText = "🎨 Iniciei!";
+            document.getElementById('txt-missao').innerText = "Agora adicione 1 item para personalização do carrinho.";
+            btn.innerText = "🎨 PERSONALIZADO!";
             btn.style.background = "var(--success)";
             visual.innerHTML = "🛠️ Estrutura Montada!";
         }
@@ -255,7 +255,7 @@ function validar() {
             acertou = true;
             fase = 3;
             document.getElementById('txt-missao').innerText = "Quem irá pilotar o carrinho?";
-            btn.innerText = "🏁 Finalizei!";
+            btn.innerText = "🏁 FINALIZADO!";
             btn.style.background = "#000";
             visual.innerHTML = "✨ Carrinho Pintado!";
         }
